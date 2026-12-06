@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sai Sekhar Das · AI Video Editor & Creative Designer</title>
+  <meta name="description" content="Sai Sekhar Das is an AI Video Editor & Creative Designer from Bhubaneswar, making 9:16 AI reels, UGC ads, motion graphics, social creatives, thumbnails and brand identities." />
+  <meta property="og:title" content="Sai Sekhar Das · AI Video Editor & Creative Designer" />
+  <meta property="og:description" content="AI reels, UGC ads, motion graphics and scroll-stopping design." />
+  <meta property="og:image" content="/assets/photos/sai-cutout.webp" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preload" as="image" href="/assets/photos/sai-cutout.webp" />
+</head>
+<body>
+  <!-- Preloader: a render bar, like an export -->
+  <div class="loader" aria-hidden="true">
+    <div class="loader__top mono"><span>● REC</span><span>SAI_PORTFOLIO_FINAL_v4.mp4</span></div>
+    <div class="loader__count"><span class="loader__num">0</span><span class="loader__pct">%</span></div>
+    <div class="loader__bar"><i></i></div>
+    <div class="loader__bottom mono"><span>RENDERING</span><span class="loader__tc">00:00:00:00</span></div>
+  </div>
+
+  <div class="cursor" aria-hidden="true"><span class="cursor__label"></span></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Viewfinder HUD around the whole screen -->
+  <div class="hud mono" aria-hidden="true">
+    <span class="hud__c hud__c--tl"></span><span class="hud__c hud__c--tr"></span>
+    <span class="hud__c hud__c--bl"></span><span class="hud__c hud__c--br"></span>
+    <div class="hud__bl"><span class="hud__rec"></span> <span class="hud__tc">00:00:00:00</span></div>
+    <div class="hud__br">9:16 · 4K · 30FPS</div>
+  </div>
+
+  <header class="nav">
+    <a href="#top" class="nav__logo" data-magnetic>SAI<span>.</span></a>
+    <nav class="nav__links mono" aria-label="Main">
+      <a href="#reels">Reels</a>
+      <a href="#work">Work</a>
+      <a href="#services">Services</a>
+      <a href="#process">Process</a>
+      <a href="#about">About</a>
+    </nav>
+    <a href="#contact" class="btn btn--sm btn--accent" data-magnetic><span>Let's talk</span></a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero" id="hero">
+      <canvas class="hero__gl" aria-hidden="true"></canvas>
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="hero__meta mono">
+        <span class="hero__dot"></span> Available for freelance &amp; full-time
+      </div>
+
+      <h1 class="hero__title">
+        <span class="line line--1"><span class="split">AI VIDEO</span></span>
+        <span class="line line--2"><span class="split">EDITOR</span></span>
+        <span class="line line--3"><span class="amp">&amp;</span><span class="split">CREATIVE</span></span>
+        <span class="line line--4"><span class="split">DESIGNER</span></span>
+      </h1>
+
+      <div class="hero__portrait">
+        <div class="hero__ring" aria-hidden="true"></div>
+        <img src="/assets/photos/sai-cutout.webp" alt="Sai Sekhar Das" width="1080" height="1080" />
+      </div>
+
+      <div class="hero__side">
+        <p class="hero__intro">Hi, I'm <strong>Sai Sekhar Das</strong>. I turn ideas into AI reels, video ads and designs that stop the scroll.</p>
+        <div class="hero__ctas">
+          <a href="#reels" class="btn btn--accent" data-magnetic><span>See the work</span><i class="arrow">↘</i></a>
+          <a class="btn btn--ghost js-wa" target="_blank" rel="noopener" data-magnetic><span>WhatsApp me</span></a>
+        </div>
+      </div>
+
+      <div class="hero__bottom mono">
+        <span>BHUBANESWAR, IN</span>
+        <span class="hero__scroll">SCROLL <i></i></span>
+        <span>EN · HI · OD</span>
+      </div>
+    </section>
+
+    <!-- TICKER -->
+    <section class="ticker" aria-label="What I make">
+      <div class="ticker__track">
+        <div class="ticker__row">
+          <span>AI Reels</span><b>✦</b><span>UGC Ads</span><b>✦</b><span>Motion Graphics</span><b>✦</b><span>Social Creatives</span><b>✦</b><span>Thumbnails</span><b>✦</b><span>Reel Covers</span><b>✦</b><span>Branding</span><b>✦</b>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATEMENT -->
+    <section class="statement" id="about-intro">
+      <p class="label mono"><span>SEQ 00</span> The cut</p>
+      <p class="statement__text js-words">I'm a video editor and designer with 4+ years of making brands look sharp on small screens. These days I blend AI with classic editing to build vertical stories that people actually stop for, from the first hook to the last frame.</p>
+    </section>
+
+    <!-- REELS -->
+    <section class="reels" id="reels">
+      <!-- Pinned 3D carousel: scrolling turns the reels -->
+      <div class="rshow">
+        <div class="rshow__ambient" aria-hidden="true"><img alt="" /><img alt="" /></div>
+        <div class="rshow__bgtitle" aria-hidden="true"><span></span></div>
+        <div class="rshow__head">
+          <p class="label mono"><span>SEQ 01</span> Reels · 9:16</p>
+          <h2 class="h2">Made for <em>the vertical</em> screen.</h2>
+        </div>
+        <div class="rshow__stage"></div>
+        <div class="rshow__bar mono">
+          <span class="rshow__count"><b>01</b> / <i>14</i></span>
+          <span class="rshow__now"><em></em><small></small></span>
+          <span class="rshow__progress"><i></i></span>
+          <span class="rshow__hint">Scroll to browse · Tap to play</span>
+        </div>
+      </div>
+
+      <div class="reels__head">
+        <p class="label mono"><span>LIBRARY</span> All reels</p>
+        <p class="muted">Every AI video, UGC-style ad and talking-head edit. Tap any reel to play it.</p>
+      </div>
+      <div class="reels__filters work__filters mono" role="tablist"></div>
+      <div class="reels__grid"></div>
+      <div class="reels__more"><button class="btn btn--ghost" data-magnetic><span>Show more reels</span><i class="arrow">↓</i></button></div>
+    </section>
+
+    <!-- WORK -->
+    <section class="work" id="work">
+      <div class="section-head">
+        <p class="label mono"><span>SEQ 02</span> Design work</p>
+        <h2 class="h2">Selected <em>creatives.</em></h2>
+      </div>
+      <div class="work__filters mono" role="tablist"></div>
+      <div class="work__grid"></div>
+    </section>
+
+    <!-- SERVICES -->
+    <section class="services" id="services">
+      <div class="section-head">
+        <p class="label mono"><span>SEQ 03</span> Services</p>
+        <h2 class="h2">What I can <em>make</em> for you.</h2>
+      </div>
+      <div class="services__list"></div>
+    </section>
+
+    <!-- PROCESS -->
+    <section class="process" id="process">
+      <div class="section-head">
+        <p class="label mono"><span>SEQ 04</span> Process</p>
+        <h2 class="h2">From brief to <em>final export.</em></h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline__ruler mono"></div>
+        <div class="timeline__tracks"></div>
+        <div class="timeline__playhead"><span class="mono">00:00</span></div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section class="tools" aria-label="Toolkit">
+      <p class="label mono center"><span>SEQ 05</span> Toolkit</p>
+      <div class="tools__marquee"><div class="tools__row"></div></div>
+      <div class="tools__marquee tools__marquee--rev"><div class="tools__row"></div></div>
+    </section>
+
+    <!-- ABOUT -->
+    <section class="about" id="about">
+      <div class="about__media">
+        <div class="about__frame">
+          <img src="/assets/photos/sai-cutout.webp" alt="" loading="lazy" />
+          <span class="about__tag mono">SAI_SEKHAR_DAS.raw</span>
+        </div>
+      </div>
+      <div class="about__body">
+        <p class="label mono"><span>SEQ 06</span> About</p>
+        <h2 class="h2">Editor's eye.<br /><em>Designer's</em> hand.</h2>
+        <p>I'm Sai, based in Bhubaneswar, Odisha. I studied graphic and web design at ZICA and have spent the last 4+ years designing and editing for brands in real estate, healthcare, education, tech, food and automotive.</p>
+        <p>Today my focus is <strong>9:16 AI videos and reels</strong>: AI-generated visuals, UGC-style ads and fast, rhythmic edits, backed by solid design fundamentals in Photoshop, Illustrator and After Effects.</p>
+        <div class="stats"></div>
+      </div>
+    </section>
+
+    <!-- CONTACT -->
+    <section class="contact" id="contact">
+      <p class="label mono center"><span>SEQ 07</span> Final cut</p>
+      <h2 class="contact__title">
+        <span class="line"><span class="split">LET'S MAKE</span></span>
+        <span class="line"><span class="split">SOMETHING</span></span>
+        <span class="line"><span class="split accent">SCROLL-</span></span>
+        <span class="line"><span class="split accent">STOPPING.</span></span>
+      </h2>
+      <div class="contact__ctas">
+        <a class="btn btn--accent btn--lg js-wa" target="_blank" rel="noopener" data-magnetic><span>Chat on WhatsApp</span><i class="arrow">↗</i></a>
+        <a class="btn btn--ghost btn--lg js-mail" data-magnetic><span class="js-mail-text"></span></a>
+      </div>
+      <p class="contact__loc mono">Based in Bhubaneswar · Working with clients everywhere</p>
+    </section>
+  </main>
+
+  <footer class="footer mono">
+    <span>© <span class="js-year"></span> Sai Sekhar Das</span>
+    <span>AI Video Editor &amp; Creative Designer</span>
+    <a href="#top">Back to top ↑</a>
+  </footer>
+
+  <!-- Video player: streams from Google Drive only when opened -->
+  <div class="vmodal" aria-hidden="true">
+    <button class="lightbox__close mono vmodal__close" aria-label="Close">CLOSE ✕</button>
+    <button class="lightbox__nav vmodal__prev" aria-label="Previous">←</button>
+    <div class="vmodal__body">
+      <div class="vmodal__phone"><div class="vmodal__loading mono">LOADING…</div><iframe title="Reel" allow="autoplay; fullscreen" allowfullscreen></iframe></div>
+      <p class="vmodal__cap mono"></p>
+    </div>
+    <button class="lightbox__nav vmodal__next" aria-label="Next">→</button>
+  </div>
+
+  <!-- Lightbox -->
+  <div class="lightbox" aria-hidden="true">
+    <button class="lightbox__close mono" aria-label="Close">CLOSE ✕</button>
+    <button class="lightbox__nav lightbox__nav--prev" aria-label="Previous">←</button>
+    <figure><img alt="" /><figcaption class="mono"></figcaption></figure>
+    <button class="lightbox__nav lightbox__nav--next" aria-label="Next">→</button>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
