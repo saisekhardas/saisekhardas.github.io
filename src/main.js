@@ -2,8 +2,9 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { profile, videos, videoFilters, works, filters, services, process, tools, stats } from './data.js';
+import { profile, videos, videoFilters, works, filters, services, process, tools, stats, achievements, places } from './data.js';
 import { initHero3D } from './hero3d.js';
+import { orbitTools } from './logos.js';
 
 gsap.registerPlugin(ScrollTrigger);
 const $ = (s, el = document) => el.querySelector(s);
@@ -67,12 +68,45 @@ function render() {
   $('.timeline__tracks').innerHTML = process.map((p) => `
     <div class="clip"><span class="clip__no">V1 · CLIP ${p.no}</span><h3>${p.title}</h3><p>${p.text}</p><i class="clip__wave"></i></div>`).join('');
 
-  const toolHTML = tools.map((t) => `<span class="tool">${t}</span>`).join('');
-  $$('.tools__row').forEach((row) => (row.innerHTML = toolHTML + toolHTML));
-  $$('.tools__marquee').forEach((m) => m.appendChild(m.firstElementChild.cloneNode(true)));
+  // tools deck: one card per tool, plus a gradient "total" card at the end
+  const B = import.meta.env.BASE_URL;
+  $('.deck__cards').innerHTML = orbitTools.map((t, i) => `
+    <div class="tcard" style="z-index:${orbitTools.length + 1 - i}">
+      <div class="tcard__in">
+        <img src="${B}${t.img}" alt="" width="64" height="64" loading="lazy" />
+        <b>${t.name}</b>
+        <small>${t.role}</small>
+      </div>
+    </div>`).join('') + `
+    <div class="tcard tcard--total" style="z-index:0">
+      <div class="tcard__in">
+        <b class="tcard__num">${tools.length}+</b>
+        <b>Tools in my kit</b>
+        <small>Pro & AI, every day</small>
+      </div>
+    </div>`;
 
   $('.stats').innerHTML = stats.map((s) =>
     `<div class="stat"><b><span class="js-count" data-to="${s.value}">0</span><i>${s.suffix}</i></b><span>${s.label}</span></div>`).join('');
+
+  // achievements: number cards + the places list beside the globe
+  $('.ach__grid').innerHTML = achievements.map((a, i) => `
+    <div class="ach-card">
+      <span class="ach-card__no mono">${String(i + 1).padStart(2, '0')}${a.live ? '<em class="ach-card__live"><i></i>Live</em>' : ''}</span>
+      <b class="ach-card__num"><span class="js-count" data-to="${a.value}">0</span><i>${a.suffix}</i></b>
+      <h3>${a.label}</h3>
+      <p class="mono">${a.note}</p>
+      <span class="ach-card__bar" aria-hidden="true"><i></i></span>
+    </div>`).join('');
+  $('.places').innerHTML = places.map((p, i) => `
+    <li data-i="${i}" tabindex="0">
+      <span class="mono">${String(i + 1).padStart(2, '0')}</span>
+      <b>${p.city}</b>
+      <small class="mono">${p.country}</small>
+      ${p.home ? '<em class="mono">Based here</em>' : '<i class="places__arrow" aria-hidden="true">↗</i>'}
+    </li>`).join('');
+  $('.js-places').textContent = places.length;
+  $('.js-countries').textContent = new Set(places.map((p) => p.country)).size;
 
   // ticker: duplicate the row so the loop is seamless
   const tr = $('.ticker__track');
@@ -85,7 +119,22 @@ function splitChars(el) {
   el.setAttribute('aria-label', text);
   el.innerHTML = text.split(' ').map((word) =>
     `<span style="display:inline-block;white-space:nowrap" aria-hidden="true">${[...word].map((c) => `<span class="char">${c}</span>`).join('')}</span>`).join(' ');
-  return $$('.char', el);
+  const chars = $$('.char', el);
+  // gradient words: moving letters can't share one gradient, so each letter gets its own slice of it
+  if (el.closest('.hero__title .line--4, .contact__title .accent')) {
+    const paint = () => {
+      const w = el.offsetWidth;
+      chars.forEach((c) => {
+        c.classList.add('is-grad');
+        c.style.setProperty('--gw', `${w}px`);
+        c.style.setProperty('--gx', `${el.offsetLeft - c.offsetLeft}px`);
+      });
+    };
+    paint();
+    document.fonts?.ready.then(paint);
+    new ResizeObserver(paint).observe(el); // re-measure whenever fonts or the viewport change the word's size
+  }
+  return chars;
 }
 
 /* ---------------- Smooth scroll ---------------- */
@@ -469,6 +518,111 @@ function initWork() {
   });
 }
 
+/* ---------------- Achievements: globe + number cards ---------------- */
+function initAchievements() {
+  // the globe code loads only when the section is close, so the first page load stays light
+  let globe = null;
+  const list = $$('.places li');
+  ScrollTrigger.create({
+    trigger: '.ach', start: 'top 150%', once: true,
+    onEnter: () => import('./globe.js').then(({ initGlobe }) => {
+      globe = initGlobe($('.globe__gl'), $('.globe__labels'), places);
+    }),
+  });
+
+  // hover or tap a city: the globe turns to it
+  const focus = (li) => {
+    list.forEach((x) => x.classList.toggle('is-active', x === li));
+    globe?.focus(+li.dataset.i);
+  };
+  list.forEach((li) => {
+    li.addEventListener('pointerenter', () => focus(li));
+    li.addEventListener('focus', () => focus(li));
+    li.addEventListener('click', () => focus(li));
+  });
+  $('.places').addEventListener('pointerleave', () => { list.forEach((x) => x.classList.remove('is-active')); globe?.release(); });
+
+  // globe rises in; the city list slides in one by one
+  gsap.fromTo('.globe', { scale: 0.7, opacity: 0, rotate: -12 }, {
+    scale: 1, opacity: 1, rotate: 0, ease: 'none',
+    scrollTrigger: { trigger: '.ach__world', start: 'top 95%', end: 'top 35%', scrub: 0.6 },
+  });
+  gsap.from(list, { x: 60, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.places', start: 'top 85%' } });
+
+  // number cards flip up in 3D, then their bars fill
+  const cards = $$('.ach-card');
+  gsap.fromTo(cards, { rotationX: -75, y: 80, opacity: 0, transformPerspective: 900, transformOrigin: '50% 100%' }, {
+    rotationX: 0, y: 0, opacity: 1, duration: 1.1, ease: 'expo.out', stagger: { each: 0.09, grid: 'auto', from: 'start' },
+    scrollTrigger: { trigger: '.ach__grid', start: 'top 82%' },
+  });
+  gsap.fromTo($$('.ach-card__bar i'), { scaleX: 0 }, {
+    scaleX: 1, duration: 1.6, ease: 'expo.inOut', stagger: 0.09, delay: 0.3,
+    scrollTrigger: { trigger: '.ach__grid', start: 'top 82%' },
+  });
+
+  // gentle 3D tilt toward the mouse
+  if (!isTouch) cards.forEach((c) => {
+    const rx = gsap.quickTo(c, 'rotationX', { duration: 0.5, ease: 'power3' });
+    const ry = gsap.quickTo(c, 'rotationY', { duration: 0.5, ease: 'power3' });
+    c.addEventListener('pointermove', (e) => {
+      const r = c.getBoundingClientRect();
+      ry(((e.clientX - r.left) / r.width - 0.5) * 14);
+      rx(-((e.clientY - r.top) / r.height - 0.5) * 14);
+    });
+    c.addEventListener('pointerleave', () => { rx(0); ry(0); });
+  });
+}
+
+/* ---------------- Tools: deck of cards ---------------- */
+// Stacked in a pile; hover (or focus, or tap) deals the cards out into a row.
+// On touch screens they deal out by themselves when the deck scrolls into view.
+function initDeck() {
+  const deck = $('.deck'), cards = $$('.tcard'), n = cards.length;
+  let dealt = false, slots = [];
+
+  function measure() {
+    const cw = cards[0].offsetWidth, ch = cards[0].offsetHeight, gap = Math.max(8, cw * 0.08);
+    const cols = Math.max(1, Math.min(n, Math.floor((deck.clientWidth + gap) / (cw + gap))));
+    const rows = Math.ceil(n / cols);
+    slots = cards.map((_, i) => {
+      const row = Math.floor(i / cols), inRow = row === rows - 1 ? n - row * cols : cols;
+      const col = i - row * cols;
+      return { x: (col - (inRow - 1) / 2) * (cw + gap), y: (row - (rows - 1) / 2) * (ch + gap) };
+    });
+    deck.style.height = `${rows * ch + (rows - 1) * gap + 60}px`; // room for the dealt layout, so nothing jumps
+  }
+  const stackPose = (i) => ({ x: i * 2.5, y: i * -2, rotation: i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.min(2 + i * 0.9, 9) });
+
+  function set(toDealt, instant) {
+    dealt = toDealt;
+    deck.classList.toggle('is-dealt', dealt);
+    cards.forEach((c, i) => {
+      const p = dealt ? { ...slots[i], rotation: 0 } : stackPose(i);
+      gsap.to(c, {
+        ...p, duration: instant ? 0 : dealt ? 0.85 : 0.6, ease: dealt ? 'expo.out' : 'power3.inOut',
+        delay: instant ? 0 : dealt ? i * 0.045 : (n - 1 - i) * 0.025, overwrite: true,
+      });
+    });
+  }
+
+  measure();
+  set(false, true);
+  window.addEventListener('resize', () => { measure(); set(dealt, true); });
+
+  if (isTouch) {
+    ScrollTrigger.create({ trigger: deck, start: 'top 70%', once: true, onEnter: () => set(true) });
+    deck.addEventListener('click', () => set(!dealt));
+  } else {
+    deck.addEventListener('pointerenter', () => set(true));
+    deck.addEventListener('pointerleave', () => set(false));
+  }
+  deck.addEventListener('focus', () => set(true));
+  deck.addEventListener('blur', () => set(false));
+
+  // the pile rises in with a little 3D tilt
+  gsap.from(deck, { y: 80, rotationX: 35, opacity: 0, transformPerspective: 900, duration: 1.2, ease: 'expo.out', scrollTrigger: { trigger: deck, start: 'top 88%' } });
+}
+
 /* ---------------- Generic reveals ---------------- */
 function initReveals() {
   $$('.h2').forEach((h) => {
@@ -536,6 +690,8 @@ initHero(hero3d);
 initStatement();
 initReels();
 initWork();
+initAchievements();
+initDeck();
 initReveals();
 runIntro(hero3d);
 window.addEventListener('load', () => ScrollTrigger.refresh());

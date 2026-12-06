@@ -8,7 +8,7 @@
   <meta property="og:title" content="Sai Sekhar Das · AI Video Editor & Creative Designer" />
   <meta property="og:description" content="AI reels, UGC ads, motion graphics and scroll-stopping design." />
   <meta property="og:image" content="/assets/photos/sai-cutout.webp" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#000000" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" as="image" href="/assets/photos/sai-cutout.webp" />
 </head>
@@ -37,6 +37,7 @@
     <nav class="nav__links mono" aria-label="Main">
       <a href="#reels">Reels</a>
       <a href="#work">Work</a>
+      <a href="#achievements">Clients</a>
       <a href="#services">Services</a>
       <a href="#process">Process</a>
       <a href="#about">About</a>
@@ -49,6 +50,7 @@
     <section class="hero" id="hero">
       <canvas class="hero__gl" aria-hidden="true"></canvas>
       <div class="hero__glow" aria-hidden="true"></div>
+      <div class="hero__horizon" aria-hidden="true"></div>
 
       <div class="hero__meta mono">
         <span class="hero__dot"></span> Available for freelance &amp; full-time
@@ -81,6 +83,20 @@
       </div>
     </section>
 
+    <!-- TOOLS -->
+    <!-- A stacked deck of tool cards that deals out into a row on hover (on phones: as you scroll to it) -->
+    <section class="tools" id="tools">
+      <div class="tools__head">
+        <p class="label mono center"><span>SEQ 00</span> My AI toolstack</p>
+        <h2 class="h2">The tools I create with <em>every day</em></h2>
+        <p class="muted">Nine core tools behind every reel, ad and design, from AI generation to the final cut.</p>
+      </div>
+      <div class="deck" tabindex="0" aria-label="My tools: hover or tap to deal the cards out">
+        <div class="deck__cards"></div>
+      </div>
+      <p class="deck__hint mono"><span class="deck__hint-in">Hover to deal them out</span><span class="deck__hint-out">Move away to stack them back</span></p>
+    </section>
+
     <!-- TICKER -->
     <section class="ticker" aria-label="What I make">
       <div class="ticker__track">
@@ -92,7 +108,7 @@
 
     <!-- STATEMENT -->
     <section class="statement" id="about-intro">
-      <p class="label mono"><span>SEQ 00</span> The cut</p>
+      <p class="label mono"><span>SEQ 01</span> The cut</p>
       <p class="statement__text js-words">I'm a video editor and designer with 4+ years of making brands look sharp on small screens. These days I blend AI with classic editing to build vertical stories that people actually stop for, from the first hook to the last frame.</p>
     </section>
 
@@ -103,7 +119,7 @@
         <div class="rshow__ambient" aria-hidden="true"><img alt="" /><img alt="" /></div>
         <div class="rshow__bgtitle" aria-hidden="true"><span></span></div>
         <div class="rshow__head">
-          <p class="label mono"><span>SEQ 01</span> Reels · 9:16</p>
+          <p class="label mono"><span>SEQ 02</span> Reels · 9:16</p>
           <h2 class="h2">Made for <em>the vertical</em> screen.</h2>
         </div>
         <div class="rshow__stage"></div>
@@ -127,17 +143,39 @@
     <!-- WORK -->
     <section class="work" id="work">
       <div class="section-head">
-        <p class="label mono"><span>SEQ 02</span> Design work</p>
+        <p class="label mono"><span>SEQ 03</span> Design work</p>
         <h2 class="h2">Selected <em>creatives.</em></h2>
       </div>
       <div class="work__filters mono" role="tablist"></div>
       <div class="work__grid"></div>
     </section>
 
+    <!-- ACHIEVEMENTS: by the numbers + where I've worked -->
+    <section class="ach" id="achievements">
+      <div class="section-head">
+        <p class="label mono"><span>SEQ 04</span> By the numbers</p>
+        <h2 class="h2">Working with brands <em>all over the world.</em></h2>
+      </div>
+
+      <div class="ach__world">
+        <div class="globe">
+          <canvas class="globe__gl" aria-hidden="true"></canvas>
+          <div class="globe__labels" aria-hidden="true"></div>
+          <span class="globe__hint mono">Drag to spin</span>
+        </div>
+        <div class="ach__places">
+          <p class="ach__summary mono"><b class="js-places"></b> cities · <b class="js-countries"></b> countries · remote, worldwide</p>
+          <ol class="places"></ol>
+        </div>
+      </div>
+
+      <div class="ach__grid"></div>
+    </section>
+
     <!-- SERVICES -->
     <section class="services" id="services">
       <div class="section-head">
-        <p class="label mono"><span>SEQ 03</span> Services</p>
+        <p class="label mono"><span>SEQ 05</span> Services</p>
         <h2 class="h2">What I can <em>make</em> for you.</h2>
       </div>
       <div class="services__list"></div>
@@ -146,7 +184,7 @@
     <!-- PROCESS -->
     <section class="process" id="process">
       <div class="section-head">
-        <p class="label mono"><span>SEQ 04</span> Process</p>
+        <p class="label mono"><span>SEQ 06</span> Process</p>
         <h2 class="h2">From brief to <em>final export.</em></h2>
       </div>
       <div class="timeline">
@@ -154,13 +192,6 @@
         <div class="timeline__tracks"></div>
         <div class="timeline__playhead"><span class="mono">00:00</span></div>
       </div>
-    </section>
-
-    <!-- TOOLS -->
-    <section class="tools" aria-label="Toolkit">
-      <p class="label mono center"><span>SEQ 05</span> Toolkit</p>
-      <div class="tools__marquee"><div class="tools__row"></div></div>
-      <div class="tools__marquee tools__marquee--rev"><div class="tools__row"></div></div>
     </section>
 
     <!-- ABOUT -->
@@ -172,7 +203,7 @@
         </div>
       </div>
       <div class="about__body">
-        <p class="label mono"><span>SEQ 06</span> About</p>
+        <p class="label mono"><span>SEQ 07</span> About</p>
         <h2 class="h2">Editor's eye.<br /><em>Designer's</em> hand.</h2>
         <p>I'm Sai, based in Bhubaneswar, Odisha. I studied graphic and web design at ZICA and have spent the last 4+ years designing and editing for brands in real estate, healthcare, education, tech, food and automotive.</p>
         <p>Today my focus is <strong>9:16 AI videos and reels</strong>: AI-generated visuals, UGC-style ads and fast, rhythmic edits, backed by solid design fundamentals in Photoshop, Illustrator and After Effects.</p>
@@ -182,7 +213,7 @@
 
     <!-- CONTACT -->
     <section class="contact" id="contact">
-      <p class="label mono center"><span>SEQ 07</span> Final cut</p>
+      <p class="label mono center"><span>SEQ 08</span> Final cut</p>
       <h2 class="contact__title">
         <span class="line"><span class="split">LET'S MAKE</span></span>
         <span class="line"><span class="split">SOMETHING</span></span>

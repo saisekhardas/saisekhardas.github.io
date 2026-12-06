@@ -24,7 +24,7 @@ export async function initHero3D(canvas, hero) {
   const key = new THREE.DirectionalLight(0xffffff, 2.2);
   key.position.set(3, 5, 6);
   scene.add(key);
-  const warm = new THREE.PointLight(0xffd60a, 30, 20);
+  const warm = new THREE.PointLight(0xff7a6b, 30, 20);
   warm.position.set(0, -1, 2);
   scene.add(warm);
   const rim = new THREE.DirectionalLight(0x88aaff, 1.2);
@@ -63,7 +63,7 @@ export async function initHero3D(canvas, hero) {
     tex.offset.set(0.5, 0.5); // shape spans -0.5..0.5, texture wants 0..1
     const face = new THREE.MeshStandardMaterial({ map: tex, metalness: 0.05, roughness: 0.35, transparent: true });
     // sides take the brand colour, a little darker, so each tile reads as one solid object
-    const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(tool.bg).multiplyScalar(0.55), metalness: 0.6, roughness: 0.3, transparent: true });
+    const side = new THREE.MeshStandardMaterial({ color: new THREE.Color(tool.bg).multiplyScalar(0.55).lerp(new THREE.Color(0x3a2f3d), 0.3), metalness: 0.6, roughness: 0.3, transparent: true });
     const mesh = new THREE.Mesh(geo, [face, side]);
     mesh.userData = {
       base: (i / orbitTools.length) * Math.PI * 2,
@@ -78,7 +78,7 @@ export async function initHero3D(canvas, hero) {
   const COUNT = 380;
   const pos = new Float32Array(COUNT * 3);
   const col = new Float32Array(COUNT * 3);
-  const yellow = new THREE.Color('#ffd60a'), white = new THREE.Color('#f3f0e8');
+  const yellow = new THREE.Color('#ff9a45'), white = new THREE.Color('#e864a8'); // warm orange + pink sparks
   for (let i = 0; i < COUNT; i++) {
     pos.set([(Math.random() - 0.5) * 22, (Math.random() - 0.5) * 12, (Math.random() - 0.5) * 10 - 2], i * 3);
     const c = Math.random() < 0.35 ? yellow : white;

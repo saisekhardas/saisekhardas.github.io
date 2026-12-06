@@ -141,14 +141,34 @@ export const process = [
 ];
 
 export const tools = [
-  'Adobe Premiere Pro', 'Adobe After Effects', 'Higgsfield', 'Adobe Photoshop', 'Adobe Illustrator',
-  'Adobe InDesign', 'CorelDraw', 'ChatGPT', 'Gemini', 'Claude', 'Magnific',
-  'AI Video', 'AI UGC',
+  'Adobe Premiere Pro', 'Adobe After Effects', 'Adobe Photoshop', 'Adobe Illustrator', 'Adobe InDesign', 'CorelDraw',
+  'Higgsfield', 'Google Flow', 'Magnific', 'ChatGPT', 'Claude', 'Gemini',
 ];
 
 export const stats = [
   { value: 4, suffix: '+', label: 'Years creating' },
   { value: 31, suffix: '', label: 'Videos on this page' },
-  { value: 13, suffix: '', label: 'Pro & AI tools' },
+  { value: tools.length, suffix: '', label: 'Pro & AI tools' },
   { value: 3, suffix: '', label: 'Languages' },
+];
+
+// Achievements section: "By the numbers". Counted from the real work (Dec 2026):
+// 149 design files + 31 reels in the portfolio sources, ~58 different brands, 20+ brands with repeat work,
+// 6 client accounts active in Dec 2026. Update these whenever the numbers grow.
+export const achievements = [
+  { value: 4, suffix: '+', label: 'Years of experience', note: 'Designing and editing since 2021' },
+  { value: 50, suffix: '+', label: 'Brands served', note: 'From local shops to SaaS companies' },
+  { value: 180, suffix: '+', label: 'Projects delivered', note: 'Reels, ads, posts, logos and covers' },
+  { value: 6, suffix: '', label: 'Active clients', note: 'Working with me right now', live: true },
+  { value: 20, suffix: '+', label: 'Repeat clients', note: 'Brands that came back for more' },
+  { value: 10, suffix: '+', label: 'Industries', note: 'Real estate, healthcare, education, food, auto, tech' },
+];
+
+// Places I have worked with clients from (shown on the 3D globe). home: true = where I'm based.
+export const places = [
+  { city: 'Bhubaneswar', country: 'India', lat: 20.2961, lon: 85.8245, home: true, label: 'left' },
+  { city: 'Cuttack', country: 'India', lat: 20.4625, lon: 85.8830, label: 'below' }, // label: 'below' / 'left' moves the globe label so close cities don't overlap
+  { city: 'Kolkata', country: 'India', lat: 22.5726, lon: 88.3639 },
+  { city: 'Delhi', country: 'India', lat: 28.6139, lon: 77.2090 },
+  { city: 'Philadelphia', country: 'United States', lat: 39.9526, lon: -75.1652 },
 ];
