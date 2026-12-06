@@ -21,13 +21,15 @@ npm run build    # must pass before pushing
 ```
 
 ## Where things are
-- `src/data.js`: all content (profile and contact, `videos`, `works`, services, process, tools, stats).
+- `src/data.js`: all content (profile and contact, `videos`, `works`, services, process, tools, stats, `achievements`, `places`).
   - `V(id, slug, title, type, look)`: one video. `look: 'human'` puts it in the 3D carousel. The order of lines is the order on the site.
   - `W(folder, slug, title, tags, shape)` / `RC(slug, title)`: designs and reel covers.
-- `index.html`: section structure and headings.
-- `src/main.js`: rendering, animations, reels carousel (`initCarousel`), video player, work grid 3D scroll, lightbox.
-- `src/hero3d.js` + `src/logos.js`: the hero's 3D orbit of tool logos (images in `public/assets/logos/`).
-- `src/style.css`: all styles. Dark `#0a0a0a`, accent yellow `#ffd60a`, fonts Syne / Manrope / JetBrains Mono.
+  - `achievements`: the "By the numbers" cards. `places`: cities on the globe (lat/lon; `home: true` = Bhubaneswar).
+- `index.html`: section structure and headings. Order: hero → tools deck → ticker → statement → reels → work → achievements → services → process → about → contact.
+- `src/main.js`: rendering, animations, reels carousel (`initCarousel`), video player, work grid 3D scroll, achievements (`initAchievements`), tools card deck (`initDeck`), lightbox.
+- `src/hero3d.js` + `src/logos.js`: the hero's 3D orbit of tool logos. `orbitTools` in `logos.js` (9 tools: name, role, image, colour) also feeds the tools card deck. Images in `public/assets/logos/`.
+- `src/globe.js` (+ generated `src/globe-dots.js`, made by `tools/make-globe-dots.mjs`): the 3D dotted globe.
+- `src/style.css`: all styles. Theme copied in spirit from sheryians.com: black `#000`, text `#f5f5f7`, gradient `#ffc27a → #ff9a45 → #ff6b5e → #e864a8 → #b86be6` (`--grad`), font Manrope everywhere. The theme overrides sit in the THEME block at the end of the file.
 - Asset paths in JS use `import.meta.env.BASE_URL`; keep it that way so the build works under any base path.
 
 ## Publishing a change
