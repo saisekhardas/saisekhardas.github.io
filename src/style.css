@@ -46,14 +46,24 @@ em { font-style: normal; color: var(--accent); }
 /* ---------- Loader ---------- */
 .loader {
   position: fixed; inset: 0; z-index: 100; background: var(--bg);
-  display: grid; grid-template-rows: auto 1fr auto auto; padding: var(--pad); gap: 18px;
+  display: grid; place-items: center; overflow: hidden;
 }
-.loader__top, .loader__bottom { display: flex; justify-content: space-between; color: var(--muted); }
-.loader__top span:first-child { color: #ff3b30; }
-.loader__count { align-self: end; font-family: var(--display); font-weight: 800; font-size: clamp(90px, 22vw, 320px); line-height: 0.8; letter-spacing: -0.04em; }
-.loader__pct { color: var(--accent); font-size: 0.35em; vertical-align: top; margin-left: 0.1em; }
-.loader__bar { height: 2px; background: var(--line); position: relative; overflow: hidden; }
-.loader__bar i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); }
+/* soft glow behind the words */
+.loader::before {
+  content: ''; position: absolute; width: min(70vw, 720px); aspect-ratio: 2 / 1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(232, 100, 168, 0.22), rgba(255, 154, 69, 0.08) 60%, transparent);
+  filter: blur(30px);
+}
+/* all four words sit in the same spot; the script shows them one at a time */
+.loader__words { display: grid; position: relative; margin: 0; }
+.loader__words span {
+  grid-area: 1 / 1; justify-self: center; white-space: nowrap; opacity: 0;
+  font-family: var(--display), 'Noto Sans Devanagari', 'Noto Sans Oriya', 'Nirmala UI', 'Kalinga', 'Kohinoor Devanagari', 'Oriya Sangam MN', sans-serif;
+  font-weight: 800; font-size: clamp(54px, 11vw, 170px); line-height: 1.3; letter-spacing: -0.03em;
+  background: var(--grad); background-size: 200% 100%; -webkit-background-clip: text; background-clip: text; color: transparent;
+  padding: 0 0.08em;
+}
+.loader__words span:lang(hi), .loader__words span:lang(or) { letter-spacing: 0; }
 
 /* ---------- Grain + cursor ---------- */
 .grain {
@@ -684,7 +694,7 @@ em { font-style: normal; color: var(--accent); }
 .work__filters button { font-family: var(--body); font-weight: 600; text-transform: none; letter-spacing: 0; font-size: 14px; }
 .work__filters button.is-active { background: var(--grad); border-color: transparent; color: #000; }
 .places li::before { background: var(--grad); }
-.loader__bar i, .rshow__progress i, .ach-card__bar i { background: var(--grad); }
+.rshow__progress i, .ach-card__bar i { background: var(--grad); }
 
 /* hero: glowing planet horizon behind the portrait */
 .hero__glow { background: radial-gradient(circle, rgba(232, 100, 168, 0.32), rgba(184, 107, 230, 0.12) 45%, transparent 68%); }

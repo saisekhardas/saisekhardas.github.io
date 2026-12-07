@@ -206,24 +206,28 @@ function initTimecode() {
 /* ---------------- Loader + hero intro ---------------- */
 function runIntro(hero3d) {
   document.body.classList.add('is-loading');
-  const num = $('.loader__num'), tcEl = $('.loader__tc');
-  const state = { p: 0 };
+  const words = $$('.loader__words span');
   const heroChars = $$('.hero__title .split').flatMap(splitChars);
   gsap.set(heroChars, { yPercent: 110 });
   gsap.set('.hero__title .amp', { scale: 0, rotate: -90 });
   gsap.set('.hero__portrait', { yPercent: 30, opacity: 0 });
   gsap.set(['.hero__meta', '.hero__side', '.hero__bottom', '.nav'], { opacity: 0, y: 20 });
 
+  // greeting: Hi → नमस्कार (Hindi) → ନମସ୍କାର (Odia), each one rises in out of a blur and floats away
   const tl = gsap.timeline();
-  tl.to(state, {
-    p: 100, duration: reduce ? 0.2 : 2.1, ease: 'power2.inOut',
-    onUpdate: () => {
-      num.textContent = Math.round(state.p);
-      tcEl.textContent = tc(state.p / 10);
-      gsap.set('.loader__bar i', { scaleX: state.p / 100 });
-    },
-  })
-    .to('.loader', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '+=0.15')
+  const k = reduce ? 0.3 : 1;
+  words.forEach((w, i) => {
+    const last = i === words.length - 1;
+    tl.fromTo(w,
+      { opacity: 0, yPercent: 45, rotationX: -50, transformPerspective: 700, filter: 'blur(14px)', backgroundPosition: '0% 0' },
+      { opacity: 1, yPercent: 0, rotationX: 0, filter: 'blur(0px)', backgroundPosition: '100% 0', duration: 0.5 * k, ease: 'expo.out' },
+      i ? '-=0.18' : 0);
+    if (!last) {
+      tl.to(w, { opacity: 0, yPercent: -40, filter: 'blur(10px)', duration: 0.35 * k, ease: 'power2.in' }, `+=${0.45 * k}`);
+    }
+  });
+  tl.to(words.at(-1), { scale: 1.08, duration: 0.5 * k, ease: 'power1.out' }, '+=0.05')
+    .to('.loader', { yPercent: -100, duration: 1, ease: 'expo.inOut' }, '-=0.15')
     .add(() => { document.body.classList.remove('is-loading'); lenis?.start(); }, '-=0.4')
     .to(heroChars, { yPercent: 0, duration: 1.1, ease: 'expo.out', stagger: 0.025 }, '-=0.55')
     .to('.hero__title .amp', { scale: 1, rotate: 0, duration: 1, ease: 'back.out(2)' }, '<0.3')
@@ -420,16 +424,59 @@ function initCarousel(open) {
     prog.style.transform = `scaleX(${n > 1 ? state.p / (n - 1) : 1})`;
   }
 
-  // scroll distance: about a third of a screen per reel
-  const turn = gsap.to(state, {
-    p: n - 1, ease: 'none', onUpdate: layout,
-    scrollTrigger: {
-      trigger: section, start: 'top top', pin: true, scrub: 0.8, invalidateOnRefresh: true,
-      end: () => `+=${(n - 1) * window.innerHeight * 0.32}`,
-    },
-  });
+  // The carousel is not pinned: the page scrolls past it as normal.
+  // Scrolling with the pointer ON the reels turns them; scrolling in the empty space at the sides moves the page.
+  let target = 0;
+  const go = (i) => {
+    target = gsap.utils.clamp(0, n - 1, i);
+    gsap.to(state, { p: target, duration: 0.9, ease: 'expo.out', overwrite: true, onUpdate: layout });
+  };
   layout();
   window.addEventListener('resize', layout);
+
+  // is the pointer over the visible reels (not the free space left and right of them)?
+  const overCards = (x, y) => rcards.some((c, i) => {
+    if (Math.abs(i - state.p) > 3.5) return false;
+    const r = c.getBoundingClientRect();
+    return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+  });
+
+  let wheelAcc = 0, wheelTimer;
+  section.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || !overCards(e.clientX, e.clientY)) return; // side space or pinch-zoom: let the page scroll
+    const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    const dir = Math.sign(d);
+    // at the first or last reel, let the scroll carry on down or up the page
+    if (!dir || (dir < 0 && target <= 0) || (dir > 0 && target >= n - 1)) return;
+    e.preventDefault();
+    e.stopPropagation(); // keep Lenis (listening on window) from scrolling the page
+    // mouse wheels send big steps, trackpads many small ones: collect them, one reel per ~90px
+    wheelAcc += e.deltaMode === 1 ? d * 30 : d;
+    if (Math.abs(wheelAcc) >= 90) {
+      go(target + Math.sign(wheelAcc));
+      wheelAcc = 0;
+    }
+    clearTimeout(wheelTimer);
+    wheelTimer = setTimeout(() => { wheelAcc = 0; }, 160);
+  }, { passive: false });
+
+  // phones: swipe left/right on the reels to change them; swiping up/down still scrolls the page
+  let sx = 0, sy = 0, swiping = false;
+  stage.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; swiping = true; }, { passive: true });
+  stage.addEventListener('touchend', (e) => {
+    if (!swiping) return;
+    swiping = false;
+    const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      go(target - Math.sign(dx));
+    }
+  }, { passive: true });
+
+  // keyboard: arrows when a reel has focus
+  section.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(target + 1); rcards[target].focus({ preventScroll: true }); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(target - 1); rcards[target].focus({ preventScroll: true }); }
+  });
 
   // the stage tilts up into place as the section arrives
   gsap.fromTo(stage, { rotationX: 28, yPercent: 18, scale: 0.86, opacity: 0.2 }, {
@@ -445,12 +492,6 @@ function initCarousel(open) {
   }
 
   // tap the front reel to play it; tap a side reel to bring it to the front
-  const go = (i) => {
-    const st = turn.scrollTrigger;
-    const y = st.start + (i / (n - 1)) * (st.end - st.start);
-    if (lenis) lenis.scrollTo(y, { duration: 1.1 });
-    else window.scrollTo({ top: y, behavior: 'smooth' });
-  };
   rcards.forEach((c, i) => {
     const act = () => (i === active ? open(featured[i], featured) : go(i));
     c.addEventListener('click', act);
