@@ -21,12 +21,12 @@ npm run build    # must pass before pushing
 ```
 
 ## Where things are
-- `src/data.js`: all content (profile and contact, `videos`, `works`, services, process, tools, stats, `achievements`, `places`).
+- `src/data.js`: all content (profile and contact, `videos`, `workCats`, services, process, tools, stats, `achievements`, `places`).
   - `V(id, slug, title, type, look)`: one video. `look: 'human'` puts it in the 3D carousel. The order of lines is the order on the site.
-  - `W(folder, slug, title, tags, shape)` / `RC(slug, title)`: designs and reel covers.
+  - `workCats`: the design section, one entry per category (name, blurb, designs). Each design line is `[slug, title, width, height]`; line order = order on the site, best first. Images live in `public/assets/creatives/<category>/<slug>.webp` (560px grid version) and `.../full/<slug>.webp` (1280px, for the lightbox). Source folders: `D:\Me\Portfolio\Some Sample Works\Social Media\<Category>`; convert new ones with `tools/make-creatives.mjs`.
   - `achievements`: the "By the numbers" cards. `places`: cities on the globe (lat/lon; `home: true` = Bhubaneswar).
 - `index.html`: section structure and headings. Order: hero → tools deck → ticker → statement → reels → work → achievements → services → process → about → contact.
-- `src/main.js`: rendering, animations, reels carousel (`initCarousel`), video player, work grid 3D scroll, achievements (`initAchievements`), tools card deck (`initDeck`), lightbox.
+- `src/main.js`: rendering, animations, reels carousel (`initCarousel`), video player, design section (category index + masonry, `initWork`), achievements (`initAchievements`), tools card deck (`initDeck`), lightbox.
 - `src/hero3d.js` + `src/logos.js`: the hero's 3D orbit of tool logos. `orbitTools` in `logos.js` (9 tools: name, role, image, colour) also feeds the tools card deck. Images in `public/assets/logos/`.
 - `src/globe.js` (+ generated `src/globe-dots.js`, made by `tools/make-globe-dots.mjs`): the 3D dotted globe.
 - `src/style.css`: all styles. Theme copied in spirit from sheryians.com: black `#000`, text `#f5f5f7`, gradient `#ffc27a → #ff9a45 → #ff6b5e → #e864a8 → #b86be6` (`--grad`), font Manrope everywhere. The theme overrides sit in the THEME block at the end of the file.

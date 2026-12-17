@@ -7,7 +7,17 @@
   <meta name="description" content="Sai Sekhar Das is an AI Video Editor & Creative Designer from Bhubaneswar, making 9:16 AI reels, UGC ads, motion graphics, social creatives, thumbnails and brand identities." />
   <meta property="og:title" content="Sai Sekhar Das · AI Video Editor & Creative Designer" />
   <meta property="og:description" content="AI reels, UGC ads, motion graphics and scroll-stopping design." />
-  <meta property="og:image" content="/assets/photos/sai-cutout.webp" />
+  <!-- link previews (WhatsApp, LinkedIn, X): the image must be a full https URL. Card source: tools/og-card.html -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://saisekhardas.github.io/" />
+  <meta property="og:site_name" content="Sai Sekhar Das" />
+  <meta property="og:image" content="https://saisekhardas.github.io/og-image.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Sai Sekhar Das, AI Video Editor &amp; Creative Designer" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://saisekhardas.github.io/og-image.jpg" />
   <meta name="theme-color" content="#000000" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="preload" as="image" href="/assets/photos/sai-cutout.webp" />
@@ -147,8 +157,22 @@
         <p class="label mono"><span>SEQ 03</span> Design work</p>
         <h2 class="h2">Selected <em>creatives.</em></h2>
       </div>
-      <div class="work__filters mono" role="tablist"></div>
-      <div class="work__grid"></div>
+      <!-- Category index on the left (a scrolling tab row on phones), the chosen category's designs on the right -->
+      <div class="wk">
+        <aside class="wk__index">
+          <p class="wk__total mono"><b class="wk__total-n"></b> designs · <b class="wk__total-c"></b> industries</p>
+          <div class="wk__cats" role="tablist" aria-label="Design categories"></div>
+        </aside>
+        <div class="wk__stage">
+          <header class="wk__head">
+            <span class="wk__no mono"></span>
+            <h3 class="wk__title"></h3>
+            <p class="wk__blurb"></p>
+          </header>
+          <div class="wk__grid" role="tabpanel"></div>
+          <button class="wk__more btn btn--ghost" type="button"><span></span></button>
+        </div>
+      </div>
     </section>
 
     <!-- ACHIEVEMENTS: by the numbers + where I've worked -->

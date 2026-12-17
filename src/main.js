@@ -2,7 +2,7 @@ import './style.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { profile, videos, videoFilters, works, filters, services, process, tools, stats, achievements, places } from './data.js';
+import { profile, videos, videoFilters, workCats, workTotal, services, process, tools, stats, achievements, places } from './data.js';
 import { initHero3D } from './hero3d.js';
 import { orbitTools } from './logos.js';
 
@@ -45,16 +45,6 @@ function render() {
   const vcount = (k) => (k === 'all' ? videos.length : videos.filter((v) => v.type === k).length);
   $('.reels__filters').innerHTML = videoFilters.map((f, i) =>
     `<button role="tab" data-filter="${f.key}" class="${i === 0 ? 'is-active' : ''}">${f.label}<sup>${vcount(f.key)}</sup></button>`).join('');
-
-  const count = (k) => (k === 'all' ? works.length : works.filter((w) => w.tags.includes(k)).length);
-  $('#work .work__filters').innerHTML = filters.map((f, i) =>
-    `<button role="tab" data-filter="${f.key}" class="${i === 0 ? 'is-active' : ''}">${f.label}<sup>${count(f.key)}</sup></button>`).join('');
-  const tagLabel = { ai: 'AI & Tech', social: 'Social', thumbnail: 'Thumbnail', branding: 'Branding', reelcover: 'Reel Cover' };
-  $('.work__grid').innerHTML = works.map((w, i) => `
-    <figure class="card" data-i="${i}" data-tags="${w.tags.join(' ')}" data-cursor="OPEN">
-      <img src="${w.src}" alt="${w.title}" loading="lazy" />
-      <figcaption class="card__cap"><h3>${w.title}</h3><span>${tagLabel[w.tags[0]]}</span></figcaption>
-    </figure>`).join('');
 
   $('.services__list').innerHTML = services.map((s) => `
     <div class="svc">
@@ -499,54 +489,165 @@ function initCarousel(open) {
   });
 }
 
-/* ---------------- Work: filters + reveal + lightbox ---------------- */
+/* ---------------- Work: category index + masonry grid + lightbox ---------------- */
 function initWork() {
-  const cards = $$('.card'), grid = $('.work__grid');
+  const tabs = $('.wk__cats'), grid = $('.wk__grid'), more = $('.wk__more'), stage = $('.wk__stage');
+  const noEl = $('.wk__no'), titleEl = $('.wk__title'), blurbEl = $('.wk__blurb');
+  const pad = (n) => String(n).padStart(2, '0');
+  const narrow = () => window.innerWidth < 900;
 
-  // 3D: each card rises up out of a tilted plane as it scrolls into view, tied to the scroll
-  if (!reduce) cards.forEach((c, i) => {
-    gsap.fromTo(c,
-      { rotationX: 62, y: 160, z: -280, scale: 0.9, opacity: 0, transformPerspective: 1100, transformOrigin: '50% 100%' },
-      { rotationX: 0, y: 0, z: 0, scale: 1, opacity: 1, ease: 'power2.out',
-        scrollTrigger: { trigger: c, start: 'top bottom', end: `top ${64 - (i % 4) * 5}%`, scrub: 0.7 } });
+  $('.wk__total-n').textContent = workTotal;
+  $('.wk__total-c').textContent = workCats.length;
+  tabs.innerHTML = workCats.map((c, i) => `
+    <button role="tab" type="button" data-i="${i}" aria-selected="false">
+      <span class="wk__tab-no mono">${pad(i + 1)}</span><span class="wk__tab-name">${c.name}</span><sup>${c.items.length}</sup>
+    </button>`).join('');
+  const tabBtns = $$('button', tabs);
+
+  // columns follow the shape of the work: 9:16 covers sit narrow, 16:9 thumbnails sit wide
+  const colsFor = (c) => {
+    if (c.key === 'reel-covers') return narrow() ? 2 : 4;
+    if (c.key === 'thumbnail') return narrow() ? 1 : 2;
+    return narrow() ? 2 : 3;
+  };
+  const firstCount = (c) => (narrow() ? 6 : colsFor(c) * 3);
+
+  let cur = -1, shown = 0, cards = [], token = 0;
+  const byIndex = (list) => [...list].sort((a, b) => a.dataset.i - b.dataset.i);
+
+  const cardHTML = (c, it, i) => `
+    <figure class="wk__card" data-i="${i}" data-cursor="OPEN" tabindex="0">
+      <div class="wk__img"><img src="${it.src}" alt="${it.title}" width="${it.w}" height="${it.h}" loading="lazy" decoding="async" /></div>
+      <figcaption><span class="mono">${pad(i + 1)}</span><h4>${it.title}</h4></figcaption>
+    </figure>`;
+
+  // masonry: each card drops into the shortest column, so the best designs fill the first rows.
+  // Placement only depends on the cards before it, so "Show all" keeps the first cards where they were.
+  function layout(c, n) {
+    const cols = colsFor(c), heights = Array(cols).fill(0), buckets = Array.from({ length: cols }, () => []);
+    c.items.slice(0, n).forEach((it, i) => {
+      const k = heights.indexOf(Math.min(...heights));
+      buckets[k].push(cardHTML(c, it, i));
+      heights[k] += it.h / it.w;
+    });
+    grid.style.setProperty('--cols', cols);
+    grid.dataset.cat = c.key;
+    grid.innerHTML = buckets.map((b) => `<div class="wk__col">${b.join('')}</div>`).join('');
+    cards = $$('.wk__card', grid);
+    cards.forEach(bindCard);
+    shown = n;
+    more.hidden = n >= c.items.length;
+    $('span', more).textContent = `Show all ${c.items.length} designs`;
+  }
+
+  function animateIn(list) {
+    if (reduce || !list.length) return;
+    gsap.fromTo(list,
+      { opacity: 0, y: 70, rotationX: 22, transformPerspective: 1000, transformOrigin: '50% 100%' },
+      { opacity: 1, y: 0, rotationX: 0, duration: 1, ease: 'expo.out', stagger: 0.055, overwrite: true, clearProps: 'transform' });
+  }
+
+  function setHead(c, i, animate) {
+    noEl.textContent = `${pad(i + 1)} / ${pad(workCats.length)} · ${c.items.length} designs`;
+    titleEl.textContent = c.name;
+    blurbEl.textContent = c.blurb;
+    if (animate && !reduce) gsap.fromTo([noEl, titleEl, blurbEl], { y: 26, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, ease: 'expo.out', stagger: 0.06, overwrite: true });
+  }
+
+  function select(i, animate = true) {
+    if (i === cur) return;
+    const c = workCats[i], t = ++token;
+    tabBtns.forEach((b, j) => { b.classList.toggle('is-active', j === i); b.setAttribute('aria-selected', String(j === i)); });
+    // phones: slide the tab row so the chosen tab sits in the middle
+    const btn = tabBtns[i];
+    if (tabs.scrollWidth > tabs.clientWidth) tabs.scrollTo({ left: btn.offsetLeft - (tabs.clientWidth - btn.offsetWidth) / 2, behavior: 'smooth' });
+    // if the visitor is deep in a long category, bring the top of the new one into view
+    if (animate && stage.getBoundingClientRect().top < 0) {
+      const y = window.scrollY + stage.getBoundingClientRect().top - (narrow() ? 200 : 110); // phones: room for the menu bar + the sticky tab row
+      if (lenis) lenis.scrollTo(y, { duration: 0.9 }); else window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+    const swap = () => {
+      if (t !== token) return; // a newer click won
+      cur = i;
+      setHead(c, i, animate);
+      layout(c, firstCount(c));
+      if (animate) animateIn(byIndex(cards));
+      ScrollTrigger.refresh();
+    };
+    if (animate && cards.length && !reduce) gsap.to(cards, { opacity: 0, y: -26, scale: 0.97, duration: 0.28, ease: 'power2.in', stagger: 0.012, overwrite: true, onComplete: swap });
+    else swap();
+  }
+
+  tabBtns.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  tabs.addEventListener('keydown', (e) => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (!d) return;
+    e.preventDefault();
+    const n = (cur + d + workCats.length) % workCats.length;
+    select(n);
+    tabBtns[n].focus({ preventScroll: true });
   });
 
-  // images load lazily and change the page height: re-measure scroll positions as they arrive
+  more.addEventListener('click', () => {
+    const c = workCats[cur], prev = shown;
+    layout(c, c.items.length);
+    animateIn(byIndex(cards).filter((x) => +x.dataset.i >= prev));
+    ScrollTrigger.refresh();
+  });
+
+  // the column count changes at the phone breakpoint: re-lay the grid, keeping what was open
+  let wasNarrow = narrow();
+  window.addEventListener('resize', () => {
+    if (narrow() === wasNarrow) return;
+    wasNarrow = narrow();
+    const c = workCats[cur];
+    layout(c, Math.max(shown >= c.items.length ? c.items.length : firstCount(c), 0));
+    ScrollTrigger.refresh();
+  });
+
+  // hover: the design tilts toward the mouse and a soft light follows it
+  function bindCard(card) {
+    card.addEventListener('click', () => open(+card.dataset.i));
+    card.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(+card.dataset.i); } });
+    if (isTouch || reduce) return;
+    const box = $('.wk__img', card);
+    card.addEventListener('pointermove', (e) => {
+      const r = card.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      box.style.setProperty('--rx', `${(0.5 - y) * 9}deg`);
+      box.style.setProperty('--ry', `${(x - 0.5) * 9}deg`);
+      box.style.setProperty('--mx', `${x * 100}%`);
+      box.style.setProperty('--my', `${y * 100}%`);
+    });
+    card.addEventListener('pointerleave', () => { box.style.setProperty('--rx', '0deg'); box.style.setProperty('--ry', '0deg'); });
+  }
+
+  // first category; its cards rise in when the grid scrolls into view
+  select(0, false);
+  if (!reduce) {
+    gsap.set(cards, { opacity: 0 });
+    ScrollTrigger.create({ trigger: grid, start: 'top 88%', once: true, onEnter: () => animateIn(byIndex(cards)) });
+    gsap.from('.wk__index', { opacity: 0, x: -30, duration: 1, ease: 'expo.out', scrollTrigger: { trigger: '.wk', start: 'top 85%', once: true } });
+  }
+
+  // reels library images load lazily and change the page height: re-measure scroll positions as they arrive
   let refreshTimer;
   const refreshSoon = () => { clearTimeout(refreshTimer); refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 250); };
-  $$('.work__grid img, .reels__grid img').forEach((img) => { if (!img.complete) img.addEventListener('load', refreshSoon, { once: true }); });
+  $$('.reels__grid img').forEach((img) => { if (!img.complete) img.addEventListener('load', refreshSoon, { once: true }); });
 
-  // cards lean with scroll speed, like paper caught in the wind
-  const lean = gsap.quickTo(grid, 'rotationX', { duration: 0.6, ease: 'power3' });
-  gsap.set(grid, { transformPerspective: 1400 });
-  ScrollTrigger.create({
-    trigger: grid, start: 'top bottom', end: 'bottom top',
-    onUpdate: (st) => lean(gsap.utils.clamp(-7, 7, st.getVelocity() / -260)),
-    onLeave: () => lean(0), onLeaveBack: () => lean(0),
-  });
-
-  $('#work .work__filters').addEventListener('click', (e) => {
-    const b = e.target.closest('button');
-    if (!b) return;
-    $$('#work .work__filters button').forEach((x) => x.classList.toggle('is-active', x === b));
-    const key = b.dataset.filter;
-    cards.forEach((c) => c.classList.toggle('is-hidden', !(key === 'all' || c.dataset.tags.split(' ').includes(key))));
-    ScrollTrigger.refresh();
-    gsap.fromTo(grid, { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 0.6, ease: 'expo.out' });
-  });
-
-  // Lightbox
+  // Lightbox: walks through every design in the open category, at full size
   const lb = $('.lightbox'), img = $('img', lb), cap = $('figcaption', lb);
-  let list = [], pos = 0;
-  const show = () => { const w = works[list[pos]]; img.src = w.src; img.alt = w.title; cap.textContent = `${String(pos + 1).padStart(2, '0')} / ${String(list.length).padStart(2, '0')} · ${w.title}`; };
-  const open = (i) => {
-    list = cards.filter((c) => !c.classList.contains('is-hidden')).map((c) => +c.dataset.i);
-    pos = Math.max(0, list.indexOf(i));
-    show(); lb.classList.add('is-open'); lb.setAttribute('aria-hidden', 'false'); lenis?.stop();
+  let pos = 0;
+  const items = () => workCats[cur].items;
+  const show = () => {
+    const list = items(), it = list[pos];
+    img.src = it.full;
+    img.alt = it.title;
+    cap.textContent = `${workCats[cur].name} · ${pad(pos + 1)} / ${pad(list.length)} · ${it.title}`;
+    new Image().src = list[(pos + 1) % list.length].full; // have the next one ready
   };
+  const open = (i) => { pos = i; show(); lb.classList.add('is-open'); lb.setAttribute('aria-hidden', 'false'); lenis?.stop(); };
   const close = () => { lb.classList.remove('is-open'); lb.setAttribute('aria-hidden', 'true'); lenis?.start(); };
-  const step = (d) => { pos = (pos + d + list.length) % list.length; show(); };
-  cards.forEach((c) => c.addEventListener('click', () => open(+c.dataset.i)));
+  const step = (d) => { pos = (pos + d + items().length) % items().length; show(); };
   $('.lightbox__close').addEventListener('click', close);
   $('.lightbox__nav--prev').addEventListener('click', () => step(-1));
   $('.lightbox__nav--next').addEventListener('click', () => step(1));
